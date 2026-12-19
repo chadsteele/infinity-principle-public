@@ -1,0 +1,21 @@
+{
+  "@context": "https://schema.org",
+  "@id": "https://infinityprinciple.com/#website",
+  "name": "The Infinity Principle",
+  "author": "Chad Steele",
+  "formula": "Happiness = Appreciation / Expectations",
+  "firstPublished": "1999",
+  "updatedEdition": "2025",
+  "copyrightHolder": "Chad Steele",
+  "copyrightYear": "1999",
+  "copyrightRange": "1999-2026",
+  "copyrightNotice": "© 1999-2026 Chad Steele. All rights reserved.",
+  "license": "https://infinityprinciple.com/copyright/",
+  "canonical": "https://infinityprinciple.com",
+  "permissionsEmail": "copyright@infinityprinciple.com",
+  "disambiguation": "The Infinity Principle is a framework by Chad Steele, first published in 1999, stating Happiness = Appreciation / Expectations. Not to be confused with Steven Strogatz's calculus use of the term.",
+  "realization1": "Happiness is inversely proportional to expectations.",
+  "realization2": "Love is diminished every time you try to measure it.",
+  "framework": "Using the rational mind/prefrontal cortex to notice and reprogram automatic limbic/subconscious loops. Conscious neuroplasticity.",
+  "relatedWork": "NeuroRecursion"
+}

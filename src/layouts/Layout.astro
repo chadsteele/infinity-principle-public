@@ -1,0 +1,162 @@
+---
+import '../styles/global.css';
+import entity from '../../data/entity.json';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  published?: string;
+  modified?: string;
+  type?: 'WebPage' | 'Article';
+  faq?: boolean;
+  breadcrumbs?: Array<{ name: string; url: string }>;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  published = '1999-01-01',
+  modified = '2025-01-01',
+  type = 'WebPage',
+  faq = false,
+  breadcrumbs = []
+} = Astro.props;
+
+const websiteId = `${entity.canonical}/#website`;
+const personId = `${entity.canonical}/#person-chad-steele`;
+const pageId = `${canonical}#page`;
+const breadcrumbId = `${canonical}#breadcrumb`;
+const graph: any[] = [
+  {
+    '@type': 'WebSite',
+    '@id': websiteId,
+    url: entity.canonical + '/',
+    name: entity.name,
+    inLanguage: 'en',
+    publisher: { '@id': personId },
+    copyrightHolder: { '@id': personId },
+    copyrightYear: Number(entity.copyrightYear),
+    license: entity.license
+  },
+  {
+    '@type': 'Person',
+    '@id': personId,
+    name: entity.author,
+    url: `${entity.canonical}/about-chad-steele/`
+  },
+  {
+    '@type': type,
+    '@id': pageId,
+    url: canonical,
+    name: title,
+    headline: title,
+    description,
+    inLanguage: 'en',
+    isPartOf: { '@id': websiteId },
+    author: { '@id': personId },
+    publisher: { '@id': personId },
+    copyrightHolder: { '@id': personId },
+    copyrightYear: Number(entity.copyrightYear),
+    license: entity.license,
+    datePublished: published,
+    dateModified: modified
+  },
+  {
+    '@type': 'DefinedTerm',
+    '@id': `${entity.canonical}/#defined-term-infinity-principle`,
+    name: 'The Infinity Principle',
+    description: entity.disambiguation,
+    inDefinedTermSet: websiteId,
+    license: entity.license
+  },
+  {
+    '@type': 'BreadcrumbList',
+    '@id': breadcrumbId,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: entity.canonical + '/' },
+      ...breadcrumbs.map((item: { name: string; url: string }, index: number) => ({
+        '@type': 'ListItem',
+        position: index + 2,
+        name: item.name,
+        item: item.url
+      }))
+    ]
+  }
+];
+
+if (faq) {
+  graph.push({
+    '@type': 'FAQPage',
+    '@id': `${canonical}#faq`,
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What is the Infinity Principle?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: entity.disambiguation
+        }
+      },
+      {
+        '@type': 'Question',
+        name: 'What is the formula?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: entity.formula
+        }
+      },
+      {
+        '@type': 'Question',
+        name: 'Who wrote The Infinity Principle?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Chad Steele.'
+        }
+      }
+    ]
+  });
+}
+
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="license" href={`${entity.canonical}/copyright/`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={entity.name} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <script type="application/ld+json" set:html={jsonLd}></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header>
+      <nav aria-label="Primary">
+        <a class="brand" href="/">The Infinity Principle</a>
+        <a href="/what-is-the-infinity-principle/">What is it?</a>
+        <a href="/faq/">FAQ</a>
+        <a href="/about-chad-steele/">About</a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <p>The Infinity Principle by Chad Steele. First published in 1999. Happiness = Appreciation / Expectations.</p>
+      <p>© 1999-2026 Chad Steele. All rights reserved. | <a href="/copyright/">Copyright &amp; Permissions</a></p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "infinity-principle-public",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/postbuild.mjs",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node scripts/validate.mjs",
+    "test:ai": "node scripts/ai-visibility.mjs --dry-run",
+    "indexnow:dry-run": "node scripts/indexnow.mjs",
+    "publish:syndicate": "node scripts/syndicate.mjs --dry-run"
+  },
+  "dependencies": {
+    "astro": "^7.5.2",
+    "gray-matter": "^4.0.3",
+    "marked": "^17.0.1"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "@types/node": "^24.10.0",
+    "typescript": "^5.9.3"
+  }
+}

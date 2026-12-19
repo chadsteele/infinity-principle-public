@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.netlify/
+node_modules/
+.astro/
+dist/
+build/
+reports/private/
+content/private/

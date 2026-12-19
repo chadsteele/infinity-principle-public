@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test
+      - run: npm run test:ai
+      - run: npm run publish:syndicate
+      - run: npm run indexnow:dry-run
+      - name: Secret and private-marker scan
+        run: |
+          if grep -RInE '(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|PRIVATE|DRAFT-ONLY|TODO: VERIFY|FULL-BOOK|FULL BOOK)' --exclude-dir=.git --exclude='*.md' --exclude='.env' .; then
+            echo "Forbidden marker or secret found" >&2
+            exit 1
+          fi
+      - name: License text check
+        run: |
+          if grep -RInE 'Creative Commons|CC BY' --include='*.html' dist | grep -v '/copyright/index.html'; then
+            echo "Creative Commons text found outside copyright page" >&2
+            exit 1
+          fi

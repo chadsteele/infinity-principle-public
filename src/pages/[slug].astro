@@ -1,0 +1,48 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import matter from 'gray-matter';
+import { marked } from 'marked';
+import Layout from '../layouts/Layout.astro';
+import entity from '../../data/entity.json';
+
+export async function getStaticPaths() {
+  const directory = path.resolve('content/approved');
+  return fs.readdirSync(directory)
+    .filter((file: string) => file.endsWith('.md'))
+    .map((file: string) => {
+      const source = fs.readFileSync(path.join(directory, file), 'utf8');
+      const parsed = matter(source);
+      return {
+        params: { slug: parsed.data.slug },
+        props: {
+          title: parsed.data.title,
+          description: parsed.data.description,
+          published: parsed.data.published,
+          modified: parsed.data.modified,
+          publish: parsed.data.publish,
+          draft: parsed.data.draft,
+          slug: parsed.data.slug,
+          html: marked.parse(parsed.content)
+        }
+      };
+    })
+    .filter((entry: any) => entry.props.publish && !entry.props.draft);
+}
+
+const { title, description, published, modified, slug, html } = Astro.props;
+const canonical = `${entity.canonical}/${slug}/`;
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical={canonical}
+  published={published}
+  modified={modified}
+  type="Article"
+  faq={slug === 'faq'}
+  breadcrumbs={[{ name: title, url: canonical }]}
+>
+  <article set:html={html}></article>
+</Layout>
